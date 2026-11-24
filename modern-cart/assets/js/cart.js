@@ -296,14 +296,33 @@
 						if ( $( this ).hasClass( 'wcf-mc-buy-now' ) ) {
 							return;
 						}
-						// Return early if AJAX add to cart is disabled for single product pages.
+						// AJAX add to cart is disabled: let the product form post normally. The
+						// drawer flag is set by the `submit` listener below, not here.
 						if ( moderncart_ajax_object.disable_ajax_add_to_cart ) {
-							localStorage.setItem(
-								'moderncart_single_add_to_cart_clicked',
-								'yes'
-							);
-							if ( $( 'form.cart' ).length ) {
-								$( 'form.cart' ).submit();
+							// Enter and Space on the button already fire a click, so only the click
+							// counts here. Any other key (Tab, arrows) must not add to the cart.
+							if ( 'click' !== e.type ) {
+								return;
+							}
+							// A real submit button posts the form by itself, with its own
+							// `add-to-cart` value and a `submit` event that other plugins (e.g. Cart
+							// Abandonment Recovery's email popup) can hold and release. Re-submitting
+							// here with form.submit() dropped that value and skipped the event.
+							if ( 'submit' === this.type ) {
+								return;
+							}
+							// Some themes render the button as type="button" or a link, which posts
+							// nothing on its own, so submit the button's own form for it.
+							const productForm =
+								this.form ||
+								$( this ).closest( 'form' )[ 0 ] ||
+								$( 'form.cart' )[ 0 ];
+							if ( productForm ) {
+								e.preventDefault();
+								ModernCartFrontendScripts.submitCartFormNatively(
+									productForm,
+									null
+								);
 							}
 							return;
 						}
@@ -327,6 +346,40 @@
 						}
 					}
 				);
+
+				// With AJAX add to cart disabled, remember that the product form is being
+				// posted so the drawer opens after the page reloads. This listens for the
+				// submit rather than the click because a click does not always post: a
+				// variable product with no variation chosen, a field that fails browser
+				// validation, or a plugin holding the submit (e.g. Cart Abandonment
+				// Recovery's email popup, which re-submits once it is closed). A flag set
+				// on such a click would open the drawer on the next page the shopper visits.
+				// Bound on `window` in the bubble phase so it runs after other plugins'
+				// submit handlers and sees whether they cancelled the submit.
+				if ( moderncart_ajax_object.disable_ajax_add_to_cart ) {
+					window.addEventListener( 'submit', function ( e ) {
+						const form = e.target;
+						if (
+							e.defaultPrevented ||
+							! form ||
+							! form.querySelector ||
+							! form.querySelector( '.single_add_to_cart_button' )
+						) {
+							return;
+						}
+						// CartFlows' Buy Now button goes to checkout, not back to this page.
+						if (
+							e.submitter &&
+							e.submitter.classList.contains( 'wcf-mc-buy-now' )
+						) {
+							return;
+						}
+						localStorage.setItem(
+							'moderncart_single_add_to_cart_clicked',
+							'yes'
+						);
+					} );
+				}
 			}
 
 			$( 'body' ).on(
@@ -685,9 +738,14 @@
 			// requestSubmit() keeps the clicked button's name/value in the POST and runs
 			// the browser's validation, like a real click would.
 			if ( 'function' === typeof form.requestSubmit ) {
-				form.requestSubmit(
-					submitter && submitter.form === form ? submitter : undefined
-				);
+				// requestSubmit() throws a TypeError for anything that is not a submit
+				// button of this form, e.g. a theme's type="button" add to cart button.
+				const isSubmitButton =
+					submitter &&
+					submitter.form === form &&
+					( 'submit' === submitter.type ||
+						'image' === submitter.type );
+				form.requestSubmit( isSubmitButton ? submitter : undefined );
 				return;
 			}
 			form.submit();
@@ -864,15 +922,51 @@
 							</div>
 						` );
 					}
-					ModernCartFrontendScripts.refreshSlideOutFloating(
-						e,
-						true,
-						true
-					);
+
+					// Only a real add counts. A failed add still returns content and
+					// fragments, so read the result from the notice inside `content`
+					// (data-type="success" or "error"). The free and Pro plugins both
+					// register this AJAX action and either one may answer, but both
+					// render this same notice. DOMParser keeps the markup inert (no
+					// scripts run, no images load) while we read it.
+					const added =
+						'string' === typeof response?.content &&
+						'success' ===
+							new window.DOMParser()
+								.parseFromString(
+									response.content,
+									'text/html'
+								)
+								.querySelector( '.moderncart-notification' )
+								?.getAttribute( 'data-type' );
+
+					// On a real add the tray refresh comes from our own `added_to_cart`
+					// listener below, so it is not called here as well (that would
+					// refresh the tray twice).
+					if ( ! added ) {
+						ModernCartFrontendScripts.refreshSlideOutFloating(
+							e,
+							true,
+							true
+						);
+					}
 					ModernCartFrontendScripts.afterAjaxAction();
 					ModernCartFrontendScripts.applyFragments( response );
 					current.removeClass( 'moderncart-loading' );
 					current.removeAttr( 'disabled' );
+
+					// Fire WooCommerce's standard event, the same way its own add-to-cart.js
+					// does. The click's default was prevented, so neither the form `submit`
+					// nor WooCommerce's AJAX handler runs, and plugins that open on add to
+					// cart (Cart Abandonment Recovery's email popup, analytics pixels, etc.)
+					// would never hear about it otherwise.
+					if ( added ) {
+						$( document.body ).trigger( 'added_to_cart', [
+							response.fragments,
+							response.cart_hash,
+							current,
+						] );
+					}
 
 					// Redirect to the required page after add-to-cart.
 					if (

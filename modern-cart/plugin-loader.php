@@ -11,6 +11,7 @@ namespace ModernCart;
 use ModernCart\Admin_Core\Admin_Menu;
 use ModernCart\Inc\Abilities\Register_Abilities;
 use ModernCart\Inc\Admin_Notices;
+use ModernCart\Inc\Black_Friday_Nudge;
 use ModernCart\Inc\Floating;
 use ModernCart\Inc\Floating_Ajax;
 use ModernCart\Inc\Helper;
@@ -252,6 +253,7 @@ class Plugin_Loader {
 			Admin_Menu::get_instance();
 			$this->load_astra_notices();
 			Admin_Notices::get_instance();
+			Black_Friday_Nudge::get_instance();
 		}
 
 		$this->load_integration_classes();

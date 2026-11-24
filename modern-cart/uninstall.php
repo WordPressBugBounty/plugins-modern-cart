@@ -48,6 +48,9 @@ delete_option( 'mcw_onboarding_exit_step' );
 // Daily KPI data.
 delete_option( 'mcw_daily_coupon_counts' );
 
+// Black Friday 2026 bar dismissals, for every user.
+delete_metadata( 'user', 0, 'moderncart_bf_2026_bar_dismissed', '', true );
+
 // Analytics transients.
 delete_transient( 'mcw_state_events_checked' );
 delete_transient( 'moderncart_redirect_to_onboarding' );
