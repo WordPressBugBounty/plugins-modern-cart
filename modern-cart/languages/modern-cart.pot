@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Cart Starter for WooCommerce 1.1.2\n"
+"Project-Id-Version: Modern Cart Starter for WooCommerce 1.1.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/modern-cart\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-23T09:56:20+00:00\n"
+"POT-Creation-Date: 2026-12-01T07:05:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: modern-cart\n"
@@ -779,6 +779,28 @@ msgstr ""
 msgid "I already did"
 msgstr ""
 
+#. translators: 1: opening strong tag, 2: closing strong tag, 3: product name, 4: discount, e.g. "56% OFF".
+#: inc/black-friday-nudge.php:223
+#, php-format
+msgid "%1$sBlack Friday Deal:%2$s Get %3$s for up to %4$s before it’s gone."
+msgstr ""
+
+#: inc/black-friday-nudge.php:227
+msgid "56% OFF"
+msgstr ""
+
+#: inc/black-friday-nudge.php:249
+msgid "Claim Lifetime Deal"
+msgstr ""
+
+#: inc/black-friday-nudge.php:252
+msgid "Dismiss this Black Friday offer"
+msgstr ""
+
+#: inc/black-friday-nudge.php:270
+msgid "You are not allowed to do this."
+msgstr ""
+
 #: inc/cart.php:53
 msgid "Your cart is not available right now. Please reload the page and try again."
 msgstr ""
@@ -909,7 +931,7 @@ msgstr ""
 msgid "You saved {percent}%"
 msgstr ""
 
-#: inc/helper.php:982
+#: inc/helper.php:1087
 msgid "Learn More"
 msgstr ""
 
@@ -977,111 +999,111 @@ msgstr ""
 msgid "Product Data missing"
 msgstr ""
 
-#: inc/slide-out-ajax.php:109
-#: inc/slide-out-ajax.php:391
+#: inc/slide-out-ajax.php:102
+#: inc/slide-out-ajax.php:392
 msgid "Did not pass security check"
 msgstr ""
 
-#: inc/slide-out-ajax.php:116
+#: inc/slide-out-ajax.php:109
 msgid "Product not found"
 msgstr ""
 
 #. translators: %s: product name
-#: inc/slide-out-ajax.php:126
+#: inc/slide-out-ajax.php:122
 #, php-format
 msgid "You cannot add another \"%s\" to your cart."
 msgstr ""
 
 #. translators: %s: product name
-#: inc/slide-out-ajax.php:177
+#: inc/slide-out-ajax.php:178
 #, php-format
 msgid "\"%s\" has been added to the cart."
 msgstr ""
 
-#: inc/slide-out-ajax.php:180
+#: inc/slide-out-ajax.php:181
 msgid "Product not added on cart. Try again."
 msgstr ""
 
-#: inc/slide-out-ajax.php:259
+#: inc/slide-out-ajax.php:260
 msgid "Your coupon code was applied successfully."
 msgstr ""
 
-#: inc/slide-out-ajax.php:277
+#: inc/slide-out-ajax.php:278
 msgid "Sorry, this coupon code is not valid!"
 msgstr ""
 
-#: inc/slide-out-ajax.php:282
+#: inc/slide-out-ajax.php:283
 msgid "Sorry, this coupon code is already applied!"
 msgstr ""
 
-#: inc/slide-out-ajax.php:286
+#: inc/slide-out-ajax.php:287
 msgid "Enter a coupon code!"
 msgstr ""
 
-#: inc/slide-out-ajax.php:333
+#: inc/slide-out-ajax.php:334
 msgid "Sorry there was a problem removing this coupon."
 msgstr ""
 
-#: inc/slide-out-ajax.php:338
+#: inc/slide-out-ajax.php:339
 msgid "Coupon has been removed."
 msgstr ""
 
 #. translators: %s: product name
-#: inc/slide-out-ajax.php:417
+#: inc/slide-out-ajax.php:418
 #, php-format
 msgid "Sorry, \"%s\" is not in stock. Please edit your cart and try again. We apologize for any inconvenience caused."
 msgstr ""
 
 #. translators: %s: product name
-#: inc/slide-out-ajax.php:424
+#: inc/slide-out-ajax.php:425
 #, php-format
 msgid "\"%s\" has been updated."
 msgstr ""
 
 #. translators: 1: product name 2: quantity in stock
-#: inc/slide-out-ajax.php:434
+#: inc/slide-out-ajax.php:435
 #, php-format
 msgid "Sorry, we do not have enough \"%1$s\" in stock to fulfill your order (%2$s available). We apologize for any inconvenience caused."
 msgstr ""
 
 #. translators: %s: product name
-#: inc/slide-out-ajax.php:441
+#: inc/slide-out-ajax.php:442
 #, php-format
 msgid "\"%s\" was removed from your cart"
 msgstr ""
 
-#: inc/slide-out-ajax.php:451
+#: inc/slide-out-ajax.php:452
 msgid "Bundled items are managed by their bundle and cannot be changed individually."
 msgstr ""
 
-#: inc/slide-out-ajax.php:511
+#: inc/slide-out-ajax.php:512
 msgid "Cart updated successfully!"
 msgstr ""
 
-#: inc/slide-out-ajax.php:560
+#: inc/slide-out-ajax.php:561
 msgid "Bundled items are managed by their bundle and cannot be removed individually."
 msgstr ""
 
 #. Translators: %s Product title.
-#: inc/slide-out-ajax.php:570
+#: inc/slide-out-ajax.php:571
 #, php-format
 msgctxt "Item name in quotes"
 msgid "&ldquo;%s&rdquo;"
 msgstr ""
 
 #. Translators: %s Product title.
-#: inc/slide-out-ajax.php:570
+#: inc/slide-out-ajax.php:571
 msgid "Item"
 msgstr ""
 
 #. Translators: %s Product title.
-#: inc/slide-out-ajax.php:574
-#: inc/slide-out-ajax.php:578
+#: inc/slide-out-ajax.php:575
+#: inc/slide-out-ajax.php:579
 #, php-format
 msgid "%s removed."
 msgstr ""
 
-#: inc/slide-out-ajax.php:575
+#: inc/slide-out-ajax.php:576
 msgid "Undo?"
 msgstr ""
 
@@ -1161,16 +1183,16 @@ msgstr ""
 msgid "You're using an older version of %1$sModern Cart for WooCommerce%2$s. Please update to version %1$s1.2.0 or higher%2$s so it works smoothly with %1$sModern Cart Starter%2$s."
 msgstr ""
 
-#: plugin-loader.php:279
+#: plugin-loader.php:281
 #: admin-core/assets/build/settings.js:2
 msgid "Settings"
 msgstr ""
 
-#: plugin-loader.php:364
+#: plugin-loader.php:366
 msgid "Quick Feedback"
 msgstr ""
 
-#: plugin-loader.php:366
+#: plugin-loader.php:368
 msgid "If you have a moment, please share why you are deactivating Modern Cart Starter:"
 msgstr ""
 

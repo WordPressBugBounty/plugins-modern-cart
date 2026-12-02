@@ -2,8 +2,8 @@
 Contributors: brainstormforce
 Tags: woocommerce side cart, floating cart, cart drawer, popup cart, free shipping bar
 Requires at least: 5.4
-Tested up to: 7.1
-Stable tag: 1.1.2
+Tested up to: 7.2
+Stable tag: 1.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,9 @@ Welcome to Modern Cart! [Click here](https://cartflows.com/docs-category/modern-
 5. Settings panel
 
 == Changelog ==
+
+= Version 1.1.3 - Tuesday, 1st December 2026 =
+* Security Fix: Hardened the security of the plugin reported by PatchStack.
 
 = Version 1.1.2 - Tuesday, 24th November 2026 =
 * Fix: Products were not added to the cart from the single product page when AJAX add to cart was disabled and Cart Abandonment Recovery's email capture popup was enabled.

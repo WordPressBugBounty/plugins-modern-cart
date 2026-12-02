@@ -396,6 +396,111 @@ class Helper {
 	}
 
 	/**
+	 * Variation attributes to pass to WC_Cart::add_to_cart() for a posted add-to-cart request.
+	 *
+	 * WooCommerce saves the attributes it is given as order item meta, and older versions don't
+	 * check them: before 4.5 values aren't validated, before 9.8 a variable product can be added
+	 * without a variation, and until 11.x a variation whose parent has no variation attributes
+	 * keeps the posted array. So the attributes are checked here, the way current WooCommerce
+	 * checks them:
+	 *
+	 * - The product is worked out the way WC_Cart::add_to_cart() does: the posted product when it
+	 *   is itself a variation, otherwise the posted variation ID.
+	 * - Nothing is returned unless that product is a variation.
+	 * - Only the parent's variation attributes are kept. A posted value must be the variation's
+	 *   own value or, for an "Any" attribute, one of that attribute's values. Any other value gets
+	 *   WooCommerce's own "Invalid value posted" error, as WooCommerce 4.5+ gives it.
+	 *
+	 * @param \WC_Product|false|null $product      Product loaded from the posted product ID.
+	 * @param int                    $variation_id Posted variation ID.
+	 * @param mixed                  $attributes   Posted attributes keyed by `attribute_*` name, unslashed once.
+	 * @param string|null            $wc_version   WooCommerce version. Defaults to the running one.
+	 *
+	 * @since 1.1.3
+	 * @return array<string, string>|\WP_Error The attributes to pass on, or the error to refuse the request with.
+	 */
+	public static function get_posted_variation_attributes( $product, $variation_id, $attributes, $wc_version = null ) {
+		if ( empty( $attributes ) || ! is_array( $attributes ) ) {
+			return [];
+		}
+
+		// WooCommerce uses the posted product when it is a variation, and the variation ID otherwise.
+		if ( $product instanceof \WC_Product_Variation ) {
+			$variation = $product;
+		} else {
+			$variation = $variation_id ? wc_get_product( $variation_id ) : false;
+		}
+
+		if ( ! $variation instanceof \WC_Product_Variation ) {
+			return [];
+		}
+
+		$parent = wc_get_product( $variation->get_parent_id() );
+		if ( ! $parent instanceof \WC_Product ) {
+			return [];
+		}
+
+		$posted = [];
+		foreach ( $attributes as $key => $value ) {
+			if ( is_scalar( $value ) ) {
+				$posted[ sanitize_title( wp_unslash( (string) $key ) ) ] = (string) $value;
+			}
+		}
+
+		// WooCommerce 4.5+ unslashes the values again; older versions store them as given.
+		if ( null === $wc_version ) {
+			$wc_version = defined( 'WC_VERSION' ) ? (string) constant( 'WC_VERSION' ) : '';
+		}
+		$slash = '' === $wc_version || version_compare( $wc_version, '4.5', '>=' );
+
+		$variation_values = wc_get_product_variation_attributes( $variation->get_id() );
+		$variations       = [];
+
+		foreach ( $parent->get_attributes() as $attribute ) {
+			// Array access, as WooCommerce reads attributes, so other attribute classes work too.
+			if ( empty( $attribute['is_variation'] ) ) {
+				continue;
+			}
+
+			$key = 'attribute_' . sanitize_title( $attribute['name'] );
+			if ( ! isset( $posted[ $key ] ) ) {
+				continue;
+			}
+
+			// Normalise the value the way WC_Cart::add_to_cart() does.
+			if ( $attribute['is_taxonomy'] ) {
+				$value = sanitize_title( $posted[ $key ] );
+			} else {
+				$cleaned = wc_clean( $posted[ $key ] );
+				$value   = html_entity_decode( is_string( $cleaned ) ? $cleaned : '', ENT_QUOTES, get_bloginfo( 'charset' ) );
+			}
+
+			// WooCommerce ignores an empty value, as if it wasn't posted.
+			if ( '' === $value ) {
+				continue;
+			}
+
+			$own_value = $variation_values[ $key ] ?? '';
+			$any_value = '' === $own_value && is_object( $attribute ) && is_callable( [ $attribute, 'get_slugs' ] ) && in_array( $value, (array) $attribute->get_slugs(), true );
+
+			if ( $own_value !== $value && ! $any_value ) {
+				return new \WP_Error(
+					'moderncart_invalid_attribute_value',
+					sprintf(
+						/* translators: %s: Attribute name. */
+						__( 'Invalid value posted for %s', 'woocommerce' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own message, so shoppers see the error WooCommerce gives, translated the same way.
+						wc_attribute_label( $attribute['name'] )
+					)
+				);
+			}
+
+			$variations[ $key ] = $slash ? wp_slash( $value ) : $value;
+		}
+
+		return $variations;
+	}
+
+	/**
 	 * Checks if current request is a REST API request for nav menu widget render
 	 *
 	 * @since 1.0.0

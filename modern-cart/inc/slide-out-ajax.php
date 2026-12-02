@@ -91,13 +91,6 @@ class Slide_Out_Ajax extends Slide_Out {
 				$product_id   = ( isset( $product['productId'] ) ? absint( $product['productId'] ) : '' );
 				$variation_id = ( isset( $product['variationId'] ) ? absint( $product['variationId'] ) : 0 );
 				$quantity     = ( isset( $product['quantity'] ) ? absint( $product['quantity'] ) : 1 );
-				$variations   = [];
-
-				if ( ! empty( $product['attributes'] ) && is_array( $product['attributes'] ) ) {
-					foreach ( $product['attributes'] as $key => $value ) {
-						$variations[ sanitize_title( wp_unslash( $key ) ) ] = sanitize_text_field( wp_unslash( $value ) );
-					}
-				}
 
 				if ( ! $product_id && isset( $form_entries['add-to-cart'] ) ) {
 					$product_id = absint( wp_unslash( $form_entries['add-to-cart'] ) );
@@ -115,6 +108,9 @@ class Slide_Out_Ajax extends Slide_Out {
 				if ( ! $product_to_add || ! is_a( $product_to_add, 'WC_Product' ) ) {
 					wp_send_json_error( [ 'message' => esc_html__( 'Product not found', 'modern-cart' ) ] );
 				}
+
+				// Only variations take attributes, and only valid values of their own attributes.
+				$variations = Helper::get_posted_variation_attributes( $product_to_add, $variation_id, $product['attributes'] ?? [] );
 
 				if ( $product_to_add->is_sold_individually() ) {
 					// Check if the product is already in the cart.
@@ -169,7 +165,12 @@ class Slide_Out_Ajax extends Slide_Out {
 				$product      = moderncart_get_product_by_id( $product_id );
 				$url          = esc_url_raw( apply_filters( 'moderncart_woocommerce_add_to_cart_redirect', false, $product ) );
 
-				if ( WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variations ) ) {
+				if ( is_wp_error( $variations ) ) {
+					// Refuse it the way WooCommerce does for a value the variation doesn't allow.
+					wc_add_notice( $variations->get_error_message(), 'error' );
+				}
+
+				if ( ! is_wp_error( $variations ) && WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variations ) ) {
 					do_action( 'moderncart_woocommerce_ajax_added_to_cart', $product_id );
 					Order_Tracking::flag_session();
 
